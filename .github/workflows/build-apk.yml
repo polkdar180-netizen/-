@@ -30,6 +30,10 @@ jobs:
       - name: Без напоминаний — убрать пакет уведомлений
         if: ${{ github.event.inputs.with_notifications == 'false' }}
         run: sed -i '/flet-android-notifications/d' pyproject.toml
+      - name: Принять лицензии Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed | head -20 || true
       - name: Сборка APK (шаг 1)
         run: printf 'y\ny\ny\ny\n' | flet build apk -v     # Flet сам ставит нужный Flutter; "y" отвечает на его вопрос
       - name: Сборка APK с напоминаниями (шаг 2)
