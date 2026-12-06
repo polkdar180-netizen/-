@@ -22,6 +22,9 @@ permissions = ["location"]
 [tool.flet.app]
 path = "src"
 
+[tool.flet.flutter.pubspec.dependency_overrides]
+jni = "^1.1.0"          # лечит ошибку сборки: shared_preferences_android ждёт jni 1.1, а подтянулся 1.0
+
 [tool.flet.android.permission]
 "android.permission.ACCESS_FINE_LOCATION" = true
 "android.permission.ACCESS_COARSE_LOCATION" = true
