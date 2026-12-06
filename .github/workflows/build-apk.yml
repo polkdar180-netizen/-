@@ -19,8 +19,6 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
-      - uses: subosito/flutter-action@v2
-        with: { channel: stable }
       - name: Установка зависимостей
         run: |
           python -m pip install --upgrade pip
@@ -33,10 +31,12 @@ jobs:
         if: ${{ github.event.inputs.with_notifications == 'false' }}
         run: sed -i '/flet-android-notifications/d' pyproject.toml
       - name: Сборка APK (шаг 1)
-        run: flet build apk -v
+        run: printf 'y\ny\ny\ny\n' | flet build apk -v     # Flet сам ставит нужный Flutter; "y" отвечает на его вопрос
       - name: Сборка APK с напоминаниями (шаг 2)
         if: ${{ github.event.inputs.with_notifications != 'false' }}
         run: |
+          FLUTTER_BIN=$(dirname "$(find "$HOME/flutter" -path '*/bin/flutter' | head -1)")
+          export PATH="$FLUTTER_BIN:$PATH"
           flet-android-notifications-patch --project-root build/flutter
           cd build/flutter && flutter build apk --release
       - name: Собрать готовые файлы
